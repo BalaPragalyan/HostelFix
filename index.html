@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HostelFix — Smart Campus & Hostel Issue Tracking System</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Standalone & Integrated CSS -->
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        /* Nav button active states */
+        .nav-btn.active {
+            background-color: #4f46e5 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+        }
+
+        /* Category cards hover & active */
+        .category-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .category-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .category-card.active {
+            border-color: #4f46e5 !important;
+            background-color: #eef2ff !important;
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.15);
+        }
+
+        /* Urgency Button Active States */
+        .urgency-btn.active-Low {
+            background-color: #f0fdf4 !important;
+            border-color: #22c55e !important;
+            color: #15803d !important;
+            box-shadow: 0 0 0 2px #bbf7d0;
+        }
+
+        .urgency-btn.active-Medium {
+            background-color: #fffbeb !important;
+            border-color: #f59e0b !important;
+            color: #b45309 !important;
+            box-shadow: 0 0 0 2px #fde68a;
+        }
+
+        .urgency-btn.active-High {
+            background-color: #fff7ed !important;
+            border-color: #f97316 !important;
+            color: #c2410c !important;
+            box-shadow: 0 0 0 2px #fed7aa;
+        }
+
+        .urgency-btn.active-Critical {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #b91c1c !important;
+            box-shadow: 0 0 0 2px #fecaca;
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        /* Timeline Stepper Component */
+        .stepper-item {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .stepper-item::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: -50%;
+            right: 50%;
+            height: 3px;
+            background-color: #e2e8f0;
+            z-index: 1;
+        }
+
+        .stepper-item:first-child::before {
+            display: none;
+        }
+
+        .stepper-item.completed::before {
+            background-color: #10b981;
+        }
+
+        .stepper-item.current::before {
+            background-color: #6366f1;
+        }
+
+        .stepper-circle {
+            position: relative;
+            z-index: 2;
+            width: 42px;
+            height: 42px;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .stepper-item.completed .stepper-circle {
+            background-color: #10b981;
+            color: white;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+        }
+
+        .stepper-item.current .stepper-circle {
+            background-color: #4f46e5;
+            color: white;
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.25);
+            animation: pulse-ring 2s infinite;
+        }
+
+        .stepper-item.upcoming .stepper-circle {
+            background-color: #f1f5f9;
+            color: #94a3b8;
+            border: 2px solid #e2e8f0;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.5); }
+            70% { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+
+        /* Modal Status Selector */
+        .modal-status-btn.active-Submitted {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            color: #1d4ed8;
+        }
+
+        .modal-status-btn.active-Assigned {
+            background-color: #eef2ff;
+            border-color: #6366f1;
+            color: #4338ca;
+        }
+
+        .modal-status-btn.active-In-Progress {
+            background-color: #fffbeb;
+            border-color: #f59e0b;
+            color: #b45309;
+        }
+
+        .modal-status-btn.active-Resolved {
+            background-color: #ecfdf5;
+            border-color: #10b981;
+            color: #047857;
+        }
+
+        /* Smooth scrollbars */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="h-full flex flex-col font-sans text-slate-800 antialiased bg-slate-50">
+
+    <!-- TOP NAVBAR -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand / Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('submit-tab')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-indigo-800 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                        <i data-lucide="wrench" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="font-bold text-xl tracking-tight text-slate-900">Hostel<span class="text-indigo-600">Fix</span></span>
+                            <span class="bg-indigo-100 text-indigo-700 text-xs px-2 py-0.5 rounded-full font-semibold">Campus v1.0</span>
+                        </div>
+                        <p class="text-xs text-slate-500 hidden sm:block">Smart Hostel Issue Tracking & Resolution</p>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center space-x-1 sm:space-x-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button id="nav-submit" onclick="switchTab('submit-tab')" class="nav-btn active flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all">
+                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                        <span>New Ticket</span>
+                    </button>
+                    <button id="nav-track" onclick="switchTab('track-tab')" class="nav-btn flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                        <span>Track Ticket</span>
+                    </button>
+                    <button id="nav-history" onclick="switchTab('history-tab')" class="nav-btn flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+                        <i data-lucide="clock" class="w-4 h-4"></i>
+                        <span class="hidden md:inline">My Complaints</span>
+                        <span class="md:hidden">History</span>
+                    </button>
+                    <button id="nav-admin" onclick="switchTab('admin-tab')" class="nav-btn flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all text-indigo-600 hover:bg-indigo-50">
+                        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                        <span class="font-semibold">Warden Portal</span>
+                    </button>
+                </nav>
+
+                <!-- Quick Track Search & Status -->
+                <div class="hidden lg:flex items-center space-x-3">
+                    <div class="relative">
+                        <input type="text" id="quick-track-input" placeholder="e.g. #HST-1042" class="w-40 pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+                    </div>
+                    <button onclick="quickTrack()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition-colors shadow-sm">
+                        Track
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ==================================================== -->
+        <!-- TAB 1: STUDENT COMPLAINT SUBMISSION FORM             -->
+        <!-- ==================================================== -->
+        <section id="submit-tab" class="tab-content transition-opacity duration-200">
+            <!-- Hero Banner -->
+            <div class="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 rounded-2xl p-6 sm:p-8 text-white shadow-xl mb-8 relative overflow-hidden">
+                <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="max-w-2xl relative z-10">
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30 mb-3">
+                        <i data-lucide="sparkles" class="w-3 h-3 mr-1.5 text-indigo-300"></i> Fast & Transparent Hostel Repairs
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Report a Maintenance Issue</h1>
+                    <p class="mt-2 text-indigo-100 text-sm sm:text-base leading-relaxed">
+                        Log issues directly to campus facility management. Track resolution progress in real-time with automated Reference IDs and technician assignments.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Complaint Form Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <form id="complaint-form" onsubmit="handleFormSubmit(event)" class="p-6 sm:p-8 space-y-8">
+                    
+                    <!-- 1. Category Selection -->
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <label class="block text-sm font-bold text-slate-900">
+                                1. Select Issue Category <span class="text-rose-500">*</span>
+                            </label>
+                            <span class="text-xs text-slate-500">Pick the trade matching your problem</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="category-grid">
+                            <!-- Electricity -->
+                            <div onclick="selectCategory('Electricity', this)" class="category-card active border-2 border-indigo-600 bg-indigo-50/50 p-4 rounded-xl cursor-pointer hover:border-indigo-500 hover:shadow-md transition-all text-center flex flex-col items-center justify-center">
+                                <div class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mb-2">
+                                    <i data-lucide="zap" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-800">Electricity</span>
+                                <span class="text-[10px] text-slate-500 mt-0.5">Fan, Socket, MCB</span>
+                            </div>
+
+                            <!-- Plumbing -->
+                            <div onclick="selectCategory('Plumbing', this)" class="category-card border-2 border-slate-200 bg-white p-4 rounded-xl cursor-pointer hover:border-indigo-400 hover:shadow-md transition-all text-center flex flex-col items-center justify-center">
+                                <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mb-2">
+                                    <i data-lucide="droplet" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-800">Plumbing</span>
+                                <span class="text-[10px] text-slate-500 mt-0.5">Taps, Leaks, Geyser</span>
+                            </div>
+
+                            <!-- Carpentry -->
+                            <div onclick="selectCategory('Carpentry & Furniture', this)" class="category-card border-2 border-slate-200 bg-white p-4 rounded-xl cursor-pointer hover:border-indigo-400 hover:shadow-md transition-all text-center flex flex-col items-center justify-center">
+                                <div class="w-10 h-10 rounded-full bg-amber-800/10 text-amber-800 flex items-center justify-center mb-2">
+                                    <i data-lucide="armchair" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-800">Carpentry</span>
+                                <span class="text-[10px] text-slate-500 mt-0.5">Bed, Desk, Wardrobe</span>
+                            </div>
+
+                            <!-- Internet / Wi-Fi -->
+                            <div onclick="selectCategory('Internet & Wi-Fi', this)" class="category-card border-2 border-slate-200 bg-white p-4 rounded-xl cursor-pointer hover:border-indigo-400 hover:shadow-md transition-all text-center flex flex-col items-center justify-center">
+                                <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center mb-2">
+                                    <i data-lucide="wifi" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-800">Wi-Fi & LAN</span>
+                                <span class="text-[10px] text-slate-500 mt-0.5">Router, No Internet</span>
+                            </div>
+
+                            <!-- Cleaning -->
+                            <div onclick="selectCategory('Cleaning & Sanitation', this)" class="category-card border-2 border-slate-200 bg-white p-4 rounded-xl cursor-pointer hover:border-indigo-400 hover:shadow-md transition-all text-center flex flex-col items-center justify-center">
+                                <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mb-2">
+                                    <i data-lucide="sparkle" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-800">Sanitation</span>
+                                <span class="text-[10px] text-slate-500 mt-0.5">Dustbins, Washrooms</span>
+                            </div>
+
+                            <!-- General Maintenance -->
+                            <div onclick="selectCategory('General Maintenance', this)" class="category-card border-2 border-slate-200 bg-white p-4 rounded-xl cursor-pointer hover:border-indigo-400 hover:shadow-md transition-all text-center flex flex-col items-center justify-center">
+                                <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mb-2">
+                                    <i data-lucide="tool" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-800">General</span>
+                                <span class="text-[10px] text-slate-500 mt-0.5">Locks, Windows, Pest</span>
+                            </div>
+                        </div>
+                        <input type="hidden" id="form-category" value="Electricity">
+                    </div>
+
+                    <!-- 2. Location & Urgency -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-slate-100">
+                        <!-- Hostel Block -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                                Hostel Block / Building <span class="text-rose-500">*</span>
+                            </label>
+                            <select id="form-block" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all font-medium text-slate-800">
+                                <option value="Block A (Ramanujan)">Block A (Ramanujan Hostel)</option>
+                                <option value="Block B (Aryabhata)" selected>Block B (Aryabhata Hostel)</option>
+                                <option value="Block C (Sarabhai)">Block C (Sarabhai Hostel)</option>
+                                <option value="Block D (Kalpana Chawla)">Block D (Kalpana Chawla)</option>
+                                <option value="Girls Hostel (G1)">Girls Hostel (G1 Wing)</option>
+                                <option value="Girls Hostel (G2)">Girls Hostel (G2 Wing)</option>
+                            </select>
+                        </div>
+
+                        <!-- Floor & Room -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Floor</label>
+                                <select id="form-floor" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all font-medium text-slate-800">
+                                    <option value="Ground Floor">Ground</option>
+                                    <option value="1st Floor">1st Floor</option>
+                                    <option value="2nd Floor">2nd Floor</option>
+                                    <option value="3rd Floor" selected>3rd Floor</option>
+                                    <option value="4th Floor">4th Floor</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                                    Room No. <span class="text-rose-500">*</span>
+                                </label>
+                                <input type="text" id="form-room" required placeholder="e.g. 304" value="304" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all font-medium text-slate-800">
+                            </div>
+                        </div>
+
+                        <!-- Urgency -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                                Priority / Urgency <span class="text-rose-500">*</span>
+                            </label>
+                            <div class="grid grid-cols-4 gap-1.5" id="urgency-selector">
+                                <button type="button" onclick="selectUrgency('Low', this)" class="urgency-btn py-2 px-1 text-center rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all">Low</button>
+                                <button type="button" onclick="selectUrgency('Medium', this)" class="urgency-btn py-2 px-1 text-center rounded-lg border border-amber-300 bg-amber-50 text-xs font-bold text-amber-700 hover:bg-amber-100 transition-all active ring-2 ring-amber-400">Medium</button>
+                                <button type="button" onclick="selectUrgency('High', this)" class="urgency-btn py-2 px-1 text-center rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all">High</button>
+                                <button type="button" onclick="selectUrgency('Critical', this)" class="urgency-btn py-2 px-1 text-center rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all">Critical</button>
+                            </div>
+                            <input type="hidden" id="form-urgency" value="Medium">
+                        </div>
+                    </div>
+
+                    <!-- 3. Issue Summary & Description -->
+                    <div class="space-y-4 pt-4 border-t border-slate-100">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                                Issue Title / Summary <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="form-title" required placeholder="Brief description of the problem (e.g. Geyser valve dripping steadily)" value="Geyser valve dripping water in bathroom" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all font-medium text-slate-800">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                                Detailed Description <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea id="form-description" required rows="3" placeholder="Provide additional details (e.g., when did it start, exact spot in room, any hazards?)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all font-medium text-slate-800">The water inlet pipe connected to the geyser is constantly leaking and wetting the bathroom floor.</textarea>
+                        </div>
+                    </div>
+
+                    <!-- 4. Resident Contact Details -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Your Name</label>
+                            <input type="text" id="form-name" placeholder="Student Name" value="Aarav Sharma" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Contact Number</label>
+                            <input type="tel" id="form-phone" placeholder="+91 98765 43210" value="+91 98765 43210" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Email Address</label>
+                            <input type="email" id="form-email" placeholder="student@college.edu" value="aarav.s@student.edu" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-4 py-2 text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Submit Actions -->
+                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+                        <p class="text-xs text-slate-500 flex items-center">
+                            <i data-lucide="shield-check" class="w-4 h-4 mr-1.5 text-emerald-600"></i>
+                            An instant tracking ID will be generated upon submission.
+                        </p>
+                        <button type="submit" id="submit-btn" class="inline-flex items-center space-x-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-bold text-sm rounded-xl shadow-lg shadow-indigo-200 transition-all transform active:scale-95">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            <span>Submit Complaint</span>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================================================== -->
+        <!-- TAB 2: LIVE TICKET TRACKER                           -->
+        <!-- ==================================================== -->
+        <section id="track-tab" class="tab-content hidden transition-opacity duration-200">
+            <!-- Search Bar Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6">
+                <div class="max-w-xl mx-auto text-center">
+                    <div class="w-12 h-12 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="activity" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-slate-900">Real-Time Ticket Tracker</h2>
+                    <p class="text-xs text-slate-500 mt-1 mb-4">Enter your unique Reference ID to check live status, assigned technician, and resolution logs.</p>
+                    
+                    <form onsubmit="handleTrackSubmit(event)" class="flex items-center gap-2">
+                        <div class="relative flex-1">
+                            <input type="text" id="track-search-input" placeholder="Enter Reference ID (e.g. #HST-1042)" value="#HST-1042" required class="w-full pl-10 pr-4 py-3 bg-slate-50 border-2 border-slate-300 focus:border-indigo-600 focus:bg-white rounded-xl text-base font-bold text-slate-800 uppercase focus:outline-none transition-all">
+                            <i data-lucide="tag" class="w-5 h-5 text-slate-400 absolute left-3.5 top-3.5"></i>
+                        </div>
+                        <button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center space-x-1.5">
+                            <i data-lucide="search" class="w-4 h-4"></i>
+                            <span>Search</span>
+                        </button>
+                    </form>
+
+                    <!-- Quick Sample Pills -->
+                    <div class="flex items-center justify-center space-x-2 mt-3 text-xs text-slate-500">
+                        <span>Try Sample:</span>
+                        <button onclick="loadSampleTrack('#HST-1042')" class="text-indigo-600 hover:underline font-mono font-semibold">#HST-1042</button>
+                        <span>•</span>
+                        <button onclick="loadSampleTrack('#HST-1045')" class="text-indigo-600 hover:underline font-mono font-semibold">#HST-1045</button>
+                        <span>•</span>
+                        <button onclick="loadSampleTrack('#HST-1046')" class="text-indigo-600 hover:underline font-mono font-semibold">#HST-1046</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tracker Output Container -->
+            <div id="tracker-result" class="space-y-6">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </section>
+
+        <!-- ==================================================== -->
+        <!-- TAB 3: MY COMPLAINTS / STUDENT HISTORY               -->
+        <!-- ==================================================== -->
+        <section id="history-tab" class="tab-content hidden transition-opacity duration-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-slate-900">My Room Complaints History</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Overview of tickets submitted for your room & block</p>
+                </div>
+
+                <div class="flex items-center space-x-3">
+                    <div class="relative">
+                        <input type="text" id="history-room-filter" placeholder="Filter by Room (e.g. 304)" onkeyup="filterHistoryByRoom()" class="pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <i data-lucide="filter" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+                    </div>
+                    <button onclick="loadHistoryTab()" class="p-2 bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-lg text-xs font-semibold shadow-sm transition-all" title="Refresh list">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="history-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dynamically loaded -->
+            </div>
+        </section>
+
+        <!-- ==================================================== -->
+        <!-- TAB 4: WARDEN & ADMIN OPERATIONS CENTER              -->
+        <!-- ==================================================== -->
+        <section id="admin-tab" class="tab-content hidden transition-opacity duration-200">
+            
+            <!-- Dashboard Top Action Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="p-1.5 rounded-lg bg-indigo-100 text-indigo-700">
+                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                        </span>
+                        <h2 class="text-xl font-extrabold text-slate-900">Hostel Operations Command Center</h2>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">Live triage feed, technician dispatch, and resolution metrics</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="downloadCSV()" class="px-3 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-sm transition-all flex items-center space-x-1.5">
+                        <i data-lucide="download" class="w-4 h-4 text-slate-500"></i>
+                        <span>Export CSV</span>
+                    </button>
+                    <button onclick="reseedDemoData()" class="px-3 py-2 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl transition-all flex items-center space-x-1.5">
+                        <i data-lucide="database" class="w-4 h-4 text-indigo-600"></i>
+                        <span>Reset Demo Data</span>
+                    </button>
+                    <button onclick="switchTab('submit-tab')" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all flex items-center space-x-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>New Ticket</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Metric Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4 mb-8">
+                <!-- Total -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-slate-500 text-xs font-semibold uppercase">
+                        <span>Total Tickets</span>
+                        <i data-lucide="layers" class="w-4 h-4 text-slate-400"></i>
+                    </div>
+                    <div class="text-2xl font-black text-slate-900 mt-2" id="kpi-total">0</div>
+                    <span class="text-[10px] text-slate-500 font-medium">All logged issues</span>
+                </div>
+
+                <!-- Submitted -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-blue-600 text-xs font-semibold uppercase">
+                        <span>Submitted</span>
+                        <i data-lucide="inbox" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-2xl font-black text-blue-700 mt-2" id="kpi-submitted">0</div>
+                    <span class="text-[10px] text-slate-500 font-medium">Awaiting triage</span>
+                </div>
+
+                <!-- Assigned -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-indigo-600 text-xs font-semibold uppercase">
+                        <span>Assigned</span>
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-2xl font-black text-indigo-700 mt-2" id="kpi-assigned">0</div>
+                    <span class="text-[10px] text-slate-500 font-medium">Technician assigned</span>
+                </div>
+
+                <!-- In Progress -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-amber-600 text-xs font-semibold uppercase">
+                        <span>In Progress</span>
+                        <i data-lucide="loader" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-2xl font-black text-amber-700 mt-2" id="kpi-in-progress">0</div>
+                    <span class="text-[10px] text-slate-500 font-medium">Active repairs</span>
+                </div>
+
+                <!-- Resolved -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-emerald-600 text-xs font-semibold uppercase">
+                        <span>Resolved</span>
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    </div>
+                    <div class="text-2xl font-black text-emerald-700 mt-2" id="kpi-resolved">0</div>
+                    <span class="text-[10px] text-emerald-600 font-bold" id="kpi-rate">0% solved</span>
+                </div>
+
+                <!-- Critical Alerts -->
+                <div class="bg-rose-50 rounded-2xl border border-rose-200 p-4 shadow-sm">
+                    <div class="flex items-center justify-between text-rose-700 text-xs font-semibold uppercase">
+                        <span>Critical Alerts</span>
+                        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-500"></i>
+                    </div>
+                    <div class="text-2xl font-black text-rose-700 mt-2" id="kpi-critical">0</div>
+                    <span class="text-[10px] text-rose-600 font-bold">Needs instant action</span>
+                </div>
+            </div>
+
+            <!-- Visual Analytics Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <!-- Category Breakdown Chart -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center">
+                            <i data-lucide="pie-chart" class="w-4 h-4 mr-2 text-indigo-600"></i>
+                            Complaints by Issue Category
+                        </h3>
+                        <span class="text-xs text-slate-400">Distribution</span>
+                    </div>
+                    <div class="h-56 relative flex items-center justify-center">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Block Breakdown Chart -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-sm font-bold text-slate-900 flex items-center">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 mr-2 text-indigo-600"></i>
+                            Complaints by Hostel Building
+                        </h3>
+                        <span class="text-xs text-slate-400">Building Breakdown</span>
+                    </div>
+                    <div class="h-56 relative flex items-center justify-center">
+                        <canvas id="blockChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Complaints Data Table & Filters Card -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Filter Pills & Search Bar -->
+                <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/50 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <!-- Live Search Input -->
+                        <div class="relative flex-1 max-w-md">
+                            <input type="text" id="admin-search-input" onkeyup="applyAdminFilters()" placeholder="Search by Ref ID, Student, Room, or Title..." class="w-full pl-9 pr-4 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none transition-all">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        </div>
+
+                        <!-- Dropdown Selectors -->
+                        <div class="flex flex-wrap items-center gap-2">
+                            <!-- Status Filter -->
+                            <select id="filter-status" onchange="applyAdminFilters()" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="All">All Statuses</option>
+                                <option value="Submitted">Submitted</option>
+                                <option value="Assigned">Assigned</option>
+                                <option value="In Progress">In Progress</option>
+                                <option value="Resolved">Resolved</option>
+                            </select>
+
+                            <!-- Block Filter -->
+                            <select id="filter-block" onchange="applyAdminFilters()" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="All">All Blocks</option>
+                                <option value="Block A (Ramanujan)">Block A</option>
+                                <option value="Block B (Aryabhata)">Block B</option>
+                                <option value="Block C (Sarabhai)">Block C</option>
+                                <option value="Block D (Kalpana Chawla)">Block D</option>
+                                <option value="Girls Hostel (G1)">Girls Hostel G1</option>
+                                <option value="Girls Hostel (G2)">Girls Hostel G2</option>
+                            </select>
+
+                            <!-- Category Filter -->
+                            <select id="filter-category" onchange="applyAdminFilters()" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="All">All Categories</option>
+                                <option value="Electricity">Electricity</option>
+                                <option value="Plumbing">Plumbing</option>
+                                <option value="Carpentry & Furniture">Carpentry</option>
+                                <option value="Internet & Wi-Fi">Wi-Fi & LAN</option>
+                                <option value="Cleaning & Sanitation">Sanitation</option>
+                                <option value="General Maintenance">General</option>
+                            </select>
+
+                            <!-- Urgency Filter -->
+                            <select id="filter-urgency" onchange="applyAdminFilters()" class="text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-slate-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="All">All Urgencies</option>
+                                <option value="Critical">Critical</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+
+                            <button onclick="resetAdminFilters()" class="p-2 text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-lg text-xs transition-all" title="Clear Filters">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feed Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/80 text-slate-600 font-bold border-b border-slate-200">
+                                <th class="py-3 px-4">Ref ID</th>
+                                <th class="py-3 px-4">Resident & Room</th>
+                                <th class="py-3 px-4">Category</th>
+                                <th class="py-3 px-4">Title & Details</th>
+                                <th class="py-3 px-4">Urgency</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4">Assigned Tech</th>
+                                <th class="py-3 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-slate-100 font-medium">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Table Footer / Count -->
+                <div class="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span id="table-record-count">Showing 0 complaints</span>
+                    <span class="text-[11px] text-slate-400">Click "Manage" on any row to dispatch staff or update resolution status</span>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ==================================================== -->
+    <!-- MODAL 1: TICKET SUBMISSION SUCCESS CONFIRMATION      -->
+    <!-- ==================================================== -->
+    <div id="success-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 text-center shadow-2xl transform transition-all border border-slate-100">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-bounce">
+                <i data-lucide="check-circle" class="w-8 h-8"></i>
+            </div>
+            
+            <h3 class="text-xl font-extrabold text-slate-900">Complaint Logged!</h3>
+            <p class="text-xs text-slate-500 mt-1">Your complaint has been submitted to the hostel facility desk.</p>
+
+            <div class="my-6 p-4 bg-slate-50 rounded-2xl border border-slate-200">
+                <span class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Your Reference ID</span>
+                <div class="flex items-center justify-center space-x-2 mt-1">
+                    <span id="modal-ref-id" class="text-2xl font-black text-indigo-600 font-mono tracking-wide">#HST-0000</span>
+                    <button onclick="copyRefId()" class="p-1.5 text-slate-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors" title="Copy Reference ID">
+                        <i data-lucide="copy" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">Save this Reference ID to track repair progress at any time.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="closeSuccessModal()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">
+                    Close
+                </button>
+                <button onclick="trackFromModal()" class="py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md shadow-indigo-200 transition-all flex items-center justify-center space-x-1.5">
+                    <i data-lucide="activity" class="w-4 h-4"></i>
+                    <span>Track Ticket Now</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- MODAL 2: ADMIN MANAGE & ASSIGN COMPLAINT MODAL       -->
+    <!-- ==================================================== -->
+    <div id="manage-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl transform transition-all border border-slate-100 max-h-[90vh] overflow-y-auto">
+            
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center space-x-2">
+                    <span class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                    </span>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            Manage Complaint <span id="modal-manage-ref" class="text-indigo-600 font-mono">#HST-0000</span>
+                        </h3>
+                        <p class="text-xs text-slate-500" id="modal-manage-sub">Update status and technician assignment</p>
+                    </div>
+                </div>
+                <button onclick="closeManageModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Complaint Summary Card -->
+            <div class="my-4 p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 text-xs">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-900 text-sm" id="modal-manage-title">Title</span>
+                    <span id="modal-manage-urgency" class="px-2 py-0.5 rounded-full font-bold text-[10px]">Urgency</span>
+                </div>
+                <p class="text-slate-600" id="modal-manage-desc">Description</p>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-slate-500 pt-1 text-[11px]">
+                    <div><span class="font-semibold text-slate-700">Student:</span> <span id="modal-manage-student">Name</span></div>
+                    <div><span class="font-semibold text-slate-700">Location:</span> <span id="modal-manage-loc">Block / Room</span></div>
+                    <div><span class="font-semibold text-slate-700">Phone:</span> <span id="modal-manage-phone">Phone</span></div>
+                </div>
+            </div>
+
+            <!-- Update Form -->
+            <form onsubmit="handleManageSubmit(event)" class="space-y-4">
+                <input type="hidden" id="modal-manage-ref-hidden">
+
+                <!-- Status Selector -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Update Status Pipeline <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="grid grid-cols-4 gap-2" id="modal-status-grid">
+                        <button type="button" onclick="setModalStatus('Submitted')" id="m-status-Submitted" class="modal-status-btn py-2 text-center rounded-xl border text-xs font-bold transition-all">Submitted</button>
+                        <button type="button" onclick="setModalStatus('Assigned')" id="m-status-Assigned" class="modal-status-btn py-2 text-center rounded-xl border text-xs font-bold transition-all">Assigned</button>
+                        <button type="button" onclick="setModalStatus('In Progress')" id="m-status-In Progress" class="modal-status-btn py-2 text-center rounded-xl border text-xs font-bold transition-all">In Progress</button>
+                        <button type="button" onclick="setModalStatus('Resolved')" id="m-status-Resolved" class="modal-status-btn py-2 text-center rounded-xl border text-xs font-bold transition-all">Resolved</button>
+                    </div>
+                    <input type="hidden" id="modal-status-val" value="Submitted">
+                </div>
+
+                <!-- Staff Assignment -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Assign Maintenance Technician
+                    </label>
+                    <select id="modal-staff-select" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500 font-medium">
+                        <option value="">-- No Technician Assigned --</option>
+                    </select>
+                </div>
+
+                <!-- Staff & Warden Notes -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Technician / Warden Action Notes
+                    </label>
+                    <textarea id="modal-staff-notes" rows="2" placeholder="e.g. Dispatched electrician Suresh. Parts procured from main store." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <!-- Resolution Notes (Active when Resolved) -->
+                <div id="modal-resolution-section">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Final Resolution Summary (Shown to Student)
+                    </label>
+                    <textarea id="modal-res-notes" rows="2" placeholder="e.g. Replaced faulty MCB breaker and tested room socket loads." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs focus:bg-white focus:ring-2 focus:ring-indigo-500"></textarea>
+                </div>
+
+                <!-- Actions -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-end space-x-3">
+                    <button type="button" onclick="closeManageModal()" class="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">
+                        Cancel
+                    </button>
+                    <button type="submit" class="py-2.5 px-6 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-md transition-all flex items-center space-x-1.5">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Save & Update</span>
+                    </button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-12 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <div class="flex items-center space-x-2">
+                <span class="font-bold text-slate-900">HostelFix</span>
+                <span>•</span>
+                <span>Smart Campus & Hostel Issue Tracking System</span>
+            </div>
+            <div class="flex items-center space-x-4 text-slate-400">
+                <span>Hackathon Scope</span>
+                <span>•</span>
+                <span>Real-Time REST APIs & SQLite Database</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Standalone Hybrid Controller Script -->
+    <script>
+        // State variables
+        let currentTab = 'submit-tab';
+        let cachedComplaints = [];
+        let cachedStaff = [];
+        let categoryChartInstance = null;
+        let blockChartInstance = null;
+        let lastCreatedRefId = null;
+
+        // Default Staff Roster (fallback & server syncing)
+        const DEFAULT_STAFF = [
+            { id: 1, name: "Suresh Kumar", department: "Electricity", phone: "+91 98451 23001", email: "suresh.elec@hostel.edu" },
+            { id: 2, name: "Ramesh Patel", department: "Plumbing", phone: "+91 98451 23002", email: "ramesh.plumb@hostel.edu" },
+            { id: 3, name: "John Fernandes", department: "Carpentry & Furniture", phone: "+91 98451 23003", email: "john.carp@hostel.edu" },
+            { id: 4, name: "David Alva", department: "Internet & Wi-Fi", phone: "+91 98451 23004", email: "david.it@hostel.edu" },
+            { id: 5, name: "Lakshmi Narayanan", department: "Cleaning & Sanitation", phone: "+91 98451 23005", email: "lakshmi.clean@hostel.edu" },
+            { id: 6, name: "Vikram Singh", department: "General Maintenance", phone: "+91 98451 23006", email: "vikram.maint@hostel.edu" }
+        ];
+
+        // Seed complaints for offline / standalone mode
+        const DEFAULT_COMPLAINTS = [
+            {
+                id: 1,
+                reference_id: "#HST-1042",
+                student_name: "Aarav Sharma",
+                student_email: "aarav.s@student.edu",
+                student_phone: "+91 98765 43210",
+                room_number: "304",
+                block_name: "Block B (Aryabhata)",
+                floor_number: "3rd Floor",
+                category: "Plumbing",
+                urgency: "High",
+                title: "Severe bathroom geyser leakage",
+                description: "The bathroom geyser valve has developed a steady leak that is causing water to accumulate on the floor. Risk of slippery tiles.",
+                status: "In Progress",
+                assigned_staff_id: 2,
+                assigned_staff_name: "Ramesh Patel",
+                staff_notes: "Technician inspected the valve gasket. Replacement valve fetched from store. Repairing now.",
+                resolution_notes: "",
+                created_at: "2026-08-31 10:30:00",
+                updated_at: "2026-08-31 16:30:00",
+                resolved_at: null,
+                history: [
+                    { old_status: null, new_status: "Submitted", changed_by: "Student", comments: "Complaint filed by Aarav Sharma", created_at: "2026-08-31 10:30:00" },
+                    { old_status: "Submitted", new_status: "Assigned", changed_by: "Chief Warden", comments: "Assigned to Ramesh Patel for urgent inspection.", created_at: "2026-08-31 12:30:00" },
+                    { old_status: "Assigned", new_status: "In Progress", changed_by: "Ramesh Patel", comments: "On site. Replacing leaking valve gasket.", created_at: "2026-08-31 16:30:00" }
+                ]
+            },
+            {
+                id: 2,
+                reference_id: "#HST-1043",
+                student_name: "Priya Varma",
+                student_email: "priya.v@student.edu",
+                student_phone: "+91 98765 43211",
+                room_number: "215",
+                block_name: "Girls Hostel (G1)",
+                floor_number: "2nd Floor",
+                category: "Internet & Wi-Fi",
+                urgency: "Critical",
+                title: "Corridor Wi-Fi access point dead",
+                description: "The entire East wing 2nd floor access point has no power LED. Midterm exam submissions are due tonight.",
+                status: "Assigned",
+                assigned_staff_id: 4,
+                assigned_staff_name: "David Alva",
+                staff_notes: "PoE switch port being reset in central rack.",
+                resolution_notes: "",
+                created_at: "2026-08-31 15:30:00",
+                updated_at: "2026-08-31 17:30:00",
+                resolved_at: null,
+                history: [
+                    { old_status: null, new_status: "Submitted", changed_by: "Student", comments: "Urgent complaint filed by Priya Varma", created_at: "2026-08-31 15:30:00" },
+                    { old_status: "Submitted", new_status: "Assigned", changed_by: "Hostel Warden", comments: "Assigned to David Alva (IT Support)", created_at: "2026-08-31 17:30:00" }
+                ]
+            },
+            {
+                id: 3,
+                reference_id: "#HST-1044",
+                student_name: "Rohan Gupta",
+                student_email: "rohan.g@student.edu",
+                student_phone: "+91 98765 43212",
+                room_number: "112",
+                block_name: "Block C (Sarabhai)",
+                floor_number: "1st Floor",
+                category: "Carpentry & Furniture",
+                urgency: "Medium",
+                title: "Study table drawer slider stuck",
+                description: "The middle drawer of the wooden study table is stuck and cannot be opened without jamming the wood.",
+                status: "Submitted",
+                assigned_staff_id: null,
+                assigned_staff_name: null,
+                staff_notes: null,
+                resolution_notes: "",
+                created_at: "2026-08-31 13:30:00",
+                updated_at: "2026-08-31 13:30:00",
+                resolved_at: null,
+                history: [
+                    { old_status: null, new_status: "Submitted", changed_by: "Student", comments: "Complaint registered by student", created_at: "2026-08-31 13:30:00" }
+                ]
+            },
+            {
+                id: 4,
+                reference_id: "#HST-1045",
+                student_name: "Kavita Reddy",
+                student_email: "kavita.r@student.edu",
+                student_phone: "+91 98765 43213",
+                room_number: "402",
+                block_name: "Block D (Kalpana Chawla)",
+                floor_number: "4th Floor",
+                category: "Electricity",
+                urgency: "Critical",
+                title: "MCB switch tripping continuously with burning smell",
+                description: "Whenever the study lamps are switched on, the room circuit breaker trips immediately with slight burning smell near the distribution box.",
+                status: "In Progress",
+                assigned_staff_id: 1,
+                assigned_staff_name: "Suresh Kumar",
+                staff_notes: "Main breaker isolated for safety. Rewiring short circuit in neutral line.",
+                resolution_notes: "",
+                created_at: "2026-08-31 06:30:00",
+                updated_at: "2026-08-31 14:30:00",
+                resolved_at: null,
+                history: [
+                    { old_status: null, new_status: "Submitted", changed_by: "Student", comments: "High priority emergency complaint registered", created_at: "2026-08-31 06:30:00" },
+                    { old_status: "Submitted", "new_status": "Assigned", changed_by: "Warden Office", comments: "Assigned to Suresh Kumar (Senior Electrician)", created_at: "2026-08-31 07:30:00" },
+                    { old_status: "Assigned", "new_status": "In Progress", changed_by: "Suresh Kumar", comments: "Isolated MCB panel. Replacing burned terminal lug.", created_at: "2026-08-31 14:30:00" }
+                ]
+            },
+            {
+                id: 5,
+                reference_id: "#HST-1046",
+                student_name: "Aditya Menon",
+                student_email: "aditya.m@student.edu",
+                student_phone: "+91 98765 43214",
+                room_number: "205",
+                block_name: "Block A (Ramanujan)",
+                floor_number: "2nd Floor",
+                category: "Cleaning & Sanitation",
+                urgency: "Low",
+                title: "Corridor trash bin overflow and cleaning request",
+                description: "The recycling and waste bins at the end of the 2nd floor hallway are overflowing and need clearing and disinfection.",
+                status: "Resolved",
+                assigned_staff_id: 5,
+                assigned_staff_name: "Lakshmi Narayanan",
+                staff_notes: "Floor sweep and disinfection completed.",
+                resolution_notes: "Bins emptied, fresh liners installed, and floor sanitized with phenyl spray.",
+                created_at: "2026-08-30 18:30:00",
+                updated_at: "2026-08-31 00:30:00",
+                resolved_at: "2026-08-31 00:30:00",
+                history: [
+                    { old_status: null, new_status: "Submitted", changed_by: "Student", comments: "Complaint submitted", created_at: "2026-08-30 18:30:00" },
+                    { old_status: "Submitted", "new_status": "Assigned", changed_by: "Housekeeping Supervisor", comments: "Assigned to Lakshmi Narayanan", created_at: "2026-08-30 20:30:00" },
+                    { old_status: "Assigned", "new_status": "In Progress", changed_by: "Lakshmi Narayanan", comments: "Sanitation round started", created_at: "2026-08-30 22:30:00" },
+                    { old_status: "In Progress", "new_status": "Resolved", changed_by: "Lakshmi Narayanan", comments: "Task completed and verified by floor representative", created_at: "2026-08-31 00:30:00" }
+                ]
+            }
+        ];
+
+        // Status colors and badges configuration
+        const STATUS_CONFIG = {
+            'Submitted': { bg: 'bg-blue-100', text: 'text-blue-800', border: 'border-blue-200', icon: 'inbox', step: 1 },
+            'Assigned': { bg: 'bg-indigo-100', text: 'text-indigo-800', border: 'border-indigo-200', icon: 'user-check', step: 2 },
+            'In Progress': { bg: 'bg-amber-100', text: 'text-amber-800', border: 'border-amber-200', icon: 'wrench', step: 3 },
+            'Resolved': { bg: 'bg-emerald-100', text: 'text-emerald-800', border: 'border-emerald-200', icon: 'check-circle-2', step: 4 }
+        };
+
+        const URGENCY_CONFIG = {
+            'Low': { bg: 'bg-slate-100', text: 'text-slate-700', border: 'border-slate-200' },
+            'Medium': { bg: 'bg-amber-50', text: 'text-amber-700', border: 'border-amber-200' },
+            'High': { bg: 'bg-orange-50', text: 'text-orange-700', border: 'border-orange-200' },
+            'Critical': { bg: 'bg-rose-50', text: 'text-rose-700', border: 'border-rose-300' }
+        };
+
+        const CATEGORY_ICONS = {
+            'Electricity': 'zap',
+            'Plumbing': 'droplet',
+            'Carpentry & Furniture': 'armchair',
+            'Internet & Wi-Fi': 'wifi',
+            'Cleaning & Sanitation': 'sparkle',
+            'General Maintenance': 'tool'
+        };
+
+        // Storage helpers for standalone mode
+        function getLocalComplaints() {
+            const raw = localStorage.getItem('hostelfix_complaints');
+            if (!raw) {
+                localStorage.setItem('hostelfix_complaints', JSON.stringify(DEFAULT_COMPLAINTS));
+                return JSON.parse(JSON.stringify(DEFAULT_COMPLAINTS));
+            }
+            return JSON.parse(raw);
+        }
+
+        function saveLocalComplaints(data) {
+            localStorage.setItem('hostelfix_complaints', JSON.stringify(data));
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadStaffRoster();
+            loadInitialTrack();
+        });
+
+        function refreshLucide() {
+            setTimeout(() => {
+                lucide.createIcons();
+            }, 50);
+        }
+
+        // ==========================================
+        // NAVIGATION & TABS
+        // ==========================================
+        function switchTab(tabId) {
+            currentTab = tabId;
+
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.classList.add('hidden');
+            });
+            const target = document.getElementById(tabId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            const navMap = {
+                'submit-tab': 'nav-submit',
+                'track-tab': 'nav-track',
+                'history-tab': 'nav-history',
+                'admin-tab': 'nav-admin'
+            };
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.remove('bg-indigo-600', 'text-white');
+            });
+
+            const activeBtn = document.getElementById(navMap[tabId]);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+            }
+
+            if (tabId === 'admin-tab') {
+                loadAdminDashboard();
+            } else if (tabId === 'history-tab') {
+                loadHistoryTab();
+            } else if (tabId === 'track-tab') {
+                const inputVal = document.getElementById('track-search-input').value;
+                if (inputVal) {
+                    trackComplaint(inputVal);
+                }
+            }
+
+            refreshLucide();
+        }
+
+        // ==========================================
+        // COMPLAINT SUBMISSION FORM LOGIC
+        // ==========================================
+        function selectCategory(categoryName, element) {
+            document.getElementById('form-category').value = categoryName;
+            document.querySelectorAll('#category-grid .category-card').forEach(card => {
+                card.classList.remove('active', 'border-indigo-600', 'bg-indigo-50/50');
+                card.classList.add('border-slate-200', 'bg-white');
+            });
+            element.classList.add('active', 'border-indigo-600', 'bg-indigo-50/50');
+            element.classList.remove('border-slate-200', 'bg-white');
+        }
+
+        function selectUrgency(urgencyLevel, element) {
+            document.getElementById('form-urgency').value = urgencyLevel;
+            document.querySelectorAll('#urgency-selector .urgency-btn').forEach(btn => {
+                btn.className = 'urgency-btn py-2 px-1 text-center rounded-lg border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all';
+            });
+            element.className = `urgency-btn py-2 px-1 text-center rounded-lg border text-xs font-bold transition-all active active-${urgencyLevel}`;
+        }
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            const submitBtn = document.getElementById('submit-btn');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<span class="inline-block animate-spin mr-2">⟳</span> Submitting...`;
+
+            const payload = {
+                category: document.getElementById('form-category').value,
+                block_name: document.getElementById('form-block').value,
+                floor_number: document.getElementById('form-floor').value,
+                room_number: document.getElementById('form-room').value,
+                urgency: document.getElementById('form-urgency').value,
+                title: document.getElementById('form-title').value,
+                description: document.getElementById('form-description').value,
+                student_name: document.getElementById('form-name').value,
+                student_phone: document.getElementById('form-phone').value,
+                student_email: document.getElementById('form-email').value
+            };
+
+            try {
+                // Try backend API first
+                let createdComplaint = null;
+                try {
+                    const response = await fetch('/api/complaints', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.success) createdComplaint = result.data;
+                    }
+                } catch(e) {
+                    // Backend offline -> Fallback to client storage
+                }
+
+                if (!createdComplaint) {
+                    const localList = getLocalComplaints();
+                    const refId = `#HST-${Math.floor(1000 + Math.random() * 9000)}`;
+                    const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
+                    createdComplaint = {
+                        id: localList.length + 1,
+                        reference_id: refId,
+                        ...payload,
+                        status: 'Submitted',
+                        assigned_staff_id: null,
+                        assigned_staff_name: null,
+                        staff_notes: null,
+                        resolution_notes: null,
+                        created_at: now,
+                        updated_at: now,
+                        resolved_at: null,
+                        history: [
+                            { old_status: null, new_status: 'Submitted', changed_by: 'Student', comments: 'Complaint filed by student', created_at: now }
+                        ]
+                    };
+                    localList.unshift(createdComplaint);
+                    saveLocalComplaints(localList);
+                }
+
+                lastCreatedRefId = createdComplaint.reference_id;
+                document.getElementById('modal-ref-id').innerText = lastCreatedRefId;
+                document.getElementById('success-modal').classList.remove('hidden');
+                refreshLucide();
+
+                // Reset form fields
+                document.getElementById('form-title').value = '';
+                document.getElementById('form-description').value = '';
+
+            } catch (err) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Submission Error',
+                    text: 'An error occurred while submitting your ticket.'
+                });
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                refreshLucide();
+            }
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+        }
+
+        function trackFromModal() {
+            closeSuccessModal();
+            if (lastCreatedRefId) {
+                document.getElementById('track-search-input').value = lastCreatedRefId;
+                switchTab('track-tab');
+                trackComplaint(lastCreatedRefId);
+            }
+        }
+
+        function copyRefId() {
+            const refId = document.getElementById('modal-ref-id').innerText;
+            navigator.clipboard.writeText(refId).then(() => {
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: 'Reference ID copied to clipboard!',
+                    showConfirmButton: false,
+                    timer: 2000
+                });
+            });
+        }
+
+        // ==========================================
+        // TICKET TRACKER & STATUS PIPELINE
+        // ==========================================
+        function quickTrack() {
+            const val = document.getElementById('quick-track-input').value.trim();
+            if (val) {
+                document.getElementById('track-search-input').value = val;
+                switchTab('track-tab');
+                trackComplaint(val);
+            }
+        }
+
+        function handleTrackSubmit(event) {
+            event.preventDefault();
+            const val = document.getElementById('track-search-input').value.trim();
+            if (val) {
+                trackComplaint(val);
+            }
+        }
+
+        function loadSampleTrack(refId) {
+            document.getElementById('track-search-input').value = refId;
+            trackComplaint(refId);
+        }
+
+        function loadInitialTrack() {
+            const val = document.getElementById('track-search-input').value.trim();
+            if (val) {
+                trackComplaint(val);
+            }
+        }
+
+        async function trackComplaint(refId) {
+            const container = document.getElementById('tracker-result');
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                    <div class="inline-block animate-spin text-indigo-600 text-3xl mb-3">⟳</div>
+                    <p class="text-sm font-semibold text-slate-700">Fetching live status for ${refId}...</p>
+                </div>
+            `;
+
+            let complaintData = null;
+
+            try {
+                const response = await fetch(`/api/complaints/${encodeURIComponent(refId)}`);
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.success) complaintData = result.data;
+                }
+            } catch (e) {
+                // Backend offline
+            }
+
+            if (!complaintData) {
+                const localList = getLocalComplaints();
+                const clean = refId.replace('#', '').trim().toLowerCase();
+                complaintData = localList.find(c => c.reference_id.replace('#', '').toLowerCase() === clean);
+            }
+
+            if (!complaintData) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-rose-200 p-8 text-center">
+                        <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="alert-circle" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-900">Reference ID Not Found</h3>
+                        <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">No ticket matching '${refId}' exists. Check your reference number or click a sample ID above.</p>
+                    </div>
+                `;
+                refreshLucide();
+                return;
+            }
+
+            renderTrackerView(complaintData);
+        }
+
+        function renderTrackerView(c) {
+            const container = document.getElementById('tracker-result');
+            const urgencyStyle = URGENCY_CONFIG[c.urgency] || URGENCY_CONFIG['Medium'];
+            const currentStep = STATUS_CONFIG[c.status]?.step || 1;
+            const catIcon = CATEGORY_ICONS[c.category] || 'tool';
+
+            const steps = [
+                { label: 'Submitted', desc: 'Complaint registered by student', num: 1 },
+                { label: 'Assigned', desc: c.assigned_staff_name ? `Assigned to ${c.assigned_staff_name}` : 'Technician assignment pending', num: 2 },
+                { label: 'In Progress', desc: 'Repairs actively underway on-site', num: 3 },
+                { label: 'Resolved', desc: 'Repairs completed & verified', num: 4 }
+            ];
+
+            let stepperHtml = steps.map(step => {
+                let stateClass = 'upcoming';
+                let iconMarkup = step.num;
+                if (step.num < currentStep || (step.num === 4 && currentStep === 4)) {
+                    stateClass = 'completed';
+                    iconMarkup = '<i data-lucide="check" class="w-4 h-4"></i>';
+                } else if (step.num === currentStep) {
+                    stateClass = 'current';
+                    iconMarkup = `<i data-lucide="${STATUS_CONFIG[step.label]?.icon || 'loader'}" class="w-4 h-4"></i>`;
+                }
+
+                return `
+                    <div class="stepper-item ${stateClass}">
+                        <div class="stepper-circle mb-2">
+                            ${iconMarkup}
+                        </div>
+                        <span class="text-xs font-bold text-slate-900">${step.label}</span>
+                        <span class="text-[10px] text-slate-500 text-center max-w-[130px] hidden sm:block mt-0.5">${step.desc}</span>
+                    </div>
+                `;
+            }).join('');
+
+            let techHtml = '';
+            if (c.assigned_staff_name) {
+                techHtml = `
+                    <div class="bg-gradient-to-br from-indigo-50 to-white rounded-2xl border border-indigo-100 p-5 shadow-sm">
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-11 h-11 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-sm shadow-md shadow-indigo-200">
+                                ${c.assigned_staff_name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="text-sm font-bold text-slate-900">${c.assigned_staff_name}</h4>
+                                    <span class="bg-indigo-100 text-indigo-700 text-[10px] font-bold px-2 py-0.5 rounded-full">Assigned Technician</span>
+                                </div>
+                                <p class="text-xs text-slate-500">${c.category} Specialist</p>
+                            </div>
+                        </div>
+                        ${c.staff_notes ? `
+                            <div class="bg-white p-3 rounded-xl border border-indigo-50 text-xs text-slate-700">
+                                <span class="font-bold text-indigo-900 block text-[11px] uppercase tracking-wider mb-1">Technician Notes:</span>
+                                ${c.staff_notes}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            let resolutionHtml = '';
+            if (c.status === 'Resolved' && c.resolution_notes) {
+                resolutionHtml = `
+                    <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-5 shadow-sm">
+                        <div class="flex items-center space-x-2 text-emerald-800 font-bold text-xs uppercase tracking-wider mb-2">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Resolution Summary</span>
+                        </div>
+                        <p class="text-xs text-emerald-950 leading-relaxed">${c.resolution_notes}</p>
+                        <div class="mt-2 text-[11px] text-emerald-700 font-semibold">Resolved on: ${c.resolved_at || c.updated_at}</div>
+                    </div>
+                `;
+            }
+
+            let historyRows = (c.history || []).map(h => `
+                <li class="relative pl-6 pb-4 border-l-2 border-slate-200 last:border-l-0 last:pb-0">
+                    <span class="absolute -left-[7px] top-0 w-3 h-3 rounded-full bg-indigo-600 ring-4 ring-white"></span>
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-800">${h.new_status} <span class="text-slate-400 font-normal">by ${h.changed_by}</span></span>
+                        <span class="text-[11px] text-slate-400 font-mono">${h.created_at}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1">${h.comments || 'Status update logged.'}</p>
+                </li>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+                        <div class="flex items-start sm:items-center space-x-3">
+                            <div class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                                <i data-lucide="${catIcon}" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-lg font-black text-slate-900 font-mono">${c.reference_id}</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${urgencyStyle.bg} ${urgencyStyle.text} border ${urgencyStyle.border}">
+                                        ${c.urgency} Priority
+                                    </span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${STATUS_CONFIG[c.status]?.bg || 'bg-slate-100'} ${STATUS_CONFIG[c.status]?.text || 'text-slate-700'}">
+                                        ${c.status}
+                                    </span>
+                                </div>
+                                <h3 class="text-base font-bold text-slate-900 mt-1">${c.title}</h3>
+                            </div>
+                        </div>
+
+                        <div class="text-right text-xs text-slate-500">
+                            <div>Logged on: <span class="font-semibold text-slate-700">${c.created_at}</span></div>
+                            <div class="mt-0.5">Last updated: <span class="font-semibold text-slate-700">${c.updated_at}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 border-b border-slate-100 bg-white">
+                        <div class="flex items-center justify-between max-w-3xl mx-auto">
+                            ${stepperHtml}
+                        </div>
+                    </div>
+
+                    <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 space-y-6">
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Issue Description</h4>
+                                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 text-xs text-slate-700 leading-relaxed whitespace-pre-line">
+                                    ${c.description}
+                                </div>
+                            </div>
+
+                            ${resolutionHtml}
+
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                    <span class="text-[10px] uppercase font-bold text-slate-400">Hostel Block</span>
+                                    <p class="text-xs font-bold text-slate-800 mt-0.5">${c.block_name}</p>
+                                </div>
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                    <span class="text-[10px] uppercase font-bold text-slate-400">Room & Floor</span>
+                                    <p class="text-xs font-bold text-slate-800 mt-0.5">Room ${c.room_number} (${c.floor_number || 'N/A'})</p>
+                                </div>
+                                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 col-span-2 sm:col-span-1">
+                                    <span class="text-[10px] uppercase font-bold text-slate-400">Resident</span>
+                                    <p class="text-xs font-bold text-slate-800 mt-0.5">${c.student_name} <span class="font-normal text-slate-500">${c.student_phone ? `(${c.student_phone})` : ''}</span></p>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Status Timeline & Activity Log</h4>
+                                <div class="bg-slate-50/50 p-4 rounded-2xl border border-slate-200">
+                                    <ul class="space-y-0">
+                                        ${historyRows}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            ${techHtml}
+
+                            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-3">
+                                <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Quick Actions</h4>
+                                <button onclick="openManageModal('${c.reference_id}')" class="w-full py-2 px-3 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold text-xs rounded-xl shadow-sm transition-all flex items-center justify-center space-x-1.5">
+                                    <i data-lucide="edit-3" class="w-3.5 h-3.5 text-indigo-600"></i>
+                                    <span>Update in Warden Portal</span>
+                                </button>
+                                <button onclick="switchTab('submit-tab')" class="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center justify-center space-x-1.5">
+                                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+                                    <span>File Another Complaint</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            refreshLucide();
+        }
+
+        // ==========================================
+        // STUDENT HISTORY TAB ("MY COMPLAINTS")
+        // ==========================================
+        async function loadHistoryTab() {
+            const listContainer = document.getElementById('history-list');
+            listContainer.innerHTML = `
+                <div class="col-span-full py-12 text-center text-slate-400">
+                    <div class="inline-block animate-spin text-2xl mb-2">⟳</div>
+                    <p class="text-xs">Loading complaints history...</p>
+                </div>
+            `;
+
+            let complaints = [];
+            try {
+                const res = await fetch('/api/complaints');
+                if (res.ok) {
+                    const result = await res.json();
+                    if (result.success) complaints = result.data;
+                }
+            } catch (e) {
+                // Backend offline
+            }
+
+            if (complaints.length === 0) {
+                complaints = getLocalComplaints();
+            }
+
+            cachedComplaints = complaints;
+            renderHistoryCards(cachedComplaints);
+        }
+
+        function filterHistoryByRoom() {
+            const query = document.getElementById('history-room-filter').value.trim().toLowerCase();
+            if (!query) {
+                renderHistoryCards(cachedComplaints);
+                return;
+            }
+            const filtered = cachedComplaints.filter(c => 
+                c.room_number.toLowerCase().includes(query) ||
+                c.reference_id.toLowerCase().includes(query) ||
+                c.student_name.toLowerCase().includes(query)
+            );
+            renderHistoryCards(filtered);
+        }
+
+        function renderHistoryCards(items) {
+            const container = document.getElementById('history-list');
+            if (!items || items.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-400">
+                        <i data-lucide="inbox" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+                        <p class="text-sm font-semibold text-slate-700">No complaints found</p>
+                        <p class="text-xs text-slate-400 mt-1">Try changing your room filter or submit a new complaint.</p>
+                    </div>
+                `;
+                refreshLucide();
+                return;
+            }
+
+            container.innerHTML = items.map(c => {
+                const catIcon = CATEGORY_ICONS[c.category] || 'tool';
+                const urgency = URGENCY_CONFIG[c.urgency] || URGENCY_CONFIG['Medium'];
+                const status = STATUS_CONFIG[c.status] || STATUS_CONFIG['Submitted'];
+
+                return `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="font-mono font-bold text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">${c.reference_id}</span>
+                                <div class="flex items-center space-x-1.5">
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${urgency.bg} ${urgency.text}">${c.urgency}</span>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${status.bg} ${status.text}">${c.status}</span>
+                                </div>
+                            </div>
+
+                            <h4 class="text-sm font-bold text-slate-900 line-clamp-1">${c.title}</h4>
+                            <p class="text-xs text-slate-500 line-clamp-2 mt-1">${c.description}</p>
+
+                            <div class="flex items-center space-x-2 text-[11px] text-slate-500 mt-4 pt-3 border-t border-slate-100">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>
+                                <span>${c.block_name} • Room ${c.room_number}</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] text-slate-400">${c.created_at}</span>
+                            <button onclick="directTrack('${c.reference_id}')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center space-x-1">
+                                <span>View Progress</span>
+                                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            refreshLucide();
+        }
+
+        function directTrack(refId) {
+            document.getElementById('track-search-input').value = refId;
+            switchTab('track-tab');
+            trackComplaint(refId);
+        }
+
+        // ==========================================
+        // ADMIN & WARDEN OPERATIONS CENTER
+        // ==========================================
+        async function loadAdminDashboard() {
+            await fetchDashboardStats();
+            await applyAdminFilters();
+        }
+
+        async function fetchDashboardStats() {
+            let stats = null;
+            try {
+                const res = await fetch('/api/stats');
+                if (res.ok) {
+                    const result = await res.json();
+                    if (result.success) stats = result.data;
+                }
+            } catch (err) {
+                // Backend offline
+            }
+
+            if (!stats) {
+                // Compute from local list
+                const local = getLocalComplaints();
+                const total = local.length;
+                const submitted = local.filter(c => c.status === 'Submitted').length;
+                const assigned = local.filter(c => c.status === 'Assigned').length;
+                const in_progress = local.filter(c => c.status === 'In Progress').length;
+                const resolved = local.filter(c => c.status === 'Resolved').length;
+                const critical_active = local.filter(c => c.urgency === 'Critical' && c.status !== 'Resolved').length;
+                
+                const by_category = {};
+                const by_block = {};
+                const by_urgency = {};
+
+                local.forEach(c => {
+                    by_category[c.category] = (by_category[c.category] || 0) + 1;
+                    by_block[c.block_name] = (by_block[c.block_name] || 0) + 1;
+                    by_urgency[c.urgency] = (by_urgency[c.urgency] || 0) + 1;
+                });
+
+                stats = {
+                    total, submitted, assigned, in_progress, resolved,
+                    active: submitted + assigned + in_progress,
+                    critical_active,
+                    resolution_rate: total > 0 ? ((resolved / total) * 100).toFixed(1) : 0,
+                    by_category, by_block, by_urgency
+                };
+            }
+
+            document.getElementById('kpi-total').innerText = stats.total;
+            document.getElementById('kpi-submitted').innerText = stats.submitted;
+            document.getElementById('kpi-assigned').innerText = stats.assigned;
+            document.getElementById('kpi-in-progress').innerText = stats.in_progress;
+            document.getElementById('kpi-resolved').innerText = stats.resolved;
+            document.getElementById('kpi-rate').innerText = `${stats.resolution_rate}% resolved`;
+            document.getElementById('kpi-critical').innerText = stats.critical_active;
+
+            renderCharts(stats);
+        }
+
+        function renderCharts(stats) {
+            const categoryCtx = document.getElementById('categoryChart')?.getContext('2d');
+            if (categoryCtx) {
+                const catLabels = Object.keys(stats.by_category || {});
+                const catData = Object.values(stats.by_category || {});
+
+                if (categoryChartInstance) {
+                    categoryChartInstance.destroy();
+                }
+
+                categoryChartInstance = new Chart(categoryCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: catLabels,
+                        datasets: [{
+                            data: catData,
+                            backgroundColor: ['#6366f1', '#3b82f6', '#f59e0b', '#10b981', '#ec4899', '#8b5cf6'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10 } } }
+                        },
+                        cutout: '65%'
+                    }
+                });
+            }
+
+            const blockCtx = document.getElementById('blockChart')?.getContext('2d');
+            if (blockCtx) {
+                const blockLabels = Object.keys(stats.by_block || {}).map(b => b.split('(')[0].trim());
+                const blockData = Object.values(stats.by_block || {});
+
+                if (blockChartInstance) {
+                    blockChartInstance.destroy();
+                }
+
+                blockChartInstance = new Chart(blockCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: blockLabels,
+                        datasets: [{
+                            label: 'Complaints',
+                            data: blockData,
+                            backgroundColor: '#4f46e5',
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } }, grid: { color: '#f1f5f9' } },
+                            x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+                        }
+                    }
+                });
+            }
+        }
+
+        async function applyAdminFilters() {
+            const status = document.getElementById('filter-status').value;
+            const block_name = document.getElementById('filter-block').value;
+            const category = document.getElementById('filter-category').value;
+            const urgency = document.getElementById('filter-urgency').value;
+            const search = document.getElementById('admin-search-input').value.trim().toLowerCase();
+
+            let complaints = [];
+            try {
+                const params = new URLSearchParams();
+                if (status !== 'All') params.append('status', status);
+                if (block_name !== 'All') params.append('block_name', block_name);
+                if (category !== 'All') params.append('category', category);
+                if (urgency !== 'All') params.append('urgency', urgency);
+                if (search) params.append('search', search);
+
+                const res = await fetch(`/api/complaints?${params.toString()}`);
+                if (res.ok) {
+                    const result = await res.json();
+                    if (result.success) complaints = result.data;
+                }
+            } catch (e) {
+                // Backend offline
+            }
+
+            if (complaints.length === 0) {
+                let list = getLocalComplaints();
+                if (status !== 'All') list = list.filter(c => c.status === status);
+                if (block_name !== 'All') list = list.filter(c => c.block_name === block_name);
+                if (category !== 'All') list = list.filter(c => c.category === category);
+                if (urgency !== 'All') list = list.filter(c => c.urgency === urgency);
+                if (search) {
+                    list = list.filter(c => 
+                        c.reference_id.toLowerCase().includes(search) ||
+                        c.student_name.toLowerCase().includes(search) ||
+                        c.room_number.toLowerCase().includes(search) ||
+                        c.title.toLowerCase().includes(search)
+                    );
+                }
+                complaints = list;
+            }
+
+            renderAdminTable(complaints);
+        }
+
+        function resetAdminFilters() {
+            document.getElementById('filter-status').value = 'All';
+            document.getElementById('filter-block').value = 'All';
+            document.getElementById('filter-category').value = 'All';
+            document.getElementById('filter-urgency').value = 'All';
+            document.getElementById('admin-search-input').value = '';
+            applyAdminFilters();
+        }
+
+        function renderAdminTable(complaints) {
+            const tbody = document.getElementById('admin-table-body');
+            const countEl = document.getElementById('table-record-count');
+            countEl.innerText = `Showing ${complaints.length} complaint${complaints.length === 1 ? '' : 's'}`;
+
+            if (!complaints || complaints.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="text-center py-10 text-slate-400 text-xs">
+                            No complaints match the selected filter criteria.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = complaints.map(c => {
+                const urgency = URGENCY_CONFIG[c.urgency] || URGENCY_CONFIG['Medium'];
+                const status = STATUS_CONFIG[c.status] || STATUS_CONFIG['Submitted'];
+
+                return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="py-3 px-4 font-mono font-bold text-indigo-600">
+                            <button onclick="directTrack('${c.reference_id}')" class="hover:underline">${c.reference_id}</button>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-slate-900">${c.student_name}</div>
+                            <div class="text-[11px] text-slate-500">${c.block_name} • Room ${c.room_number}</div>
+                        </td>
+                        <td class="py-3 px-4 text-slate-700">${c.category}</td>
+                        <td class="py-3 px-4 max-w-xs">
+                            <div class="font-bold text-slate-900 truncate">${c.title}</div>
+                            <div class="text-[11px] text-slate-400 truncate">${c.description}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${urgency.bg} ${urgency.text} border ${urgency.border}">
+                                ${c.urgency}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${status.bg} ${status.text}">
+                                ${c.status}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-slate-600">
+                            ${c.assigned_staff_name ? `<span class="font-semibold text-slate-800">${c.assigned_staff_name}</span>` : '<span class="text-slate-400 italic">Unassigned</span>'}
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="openManageModal('${c.reference_id}')" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-lg transition-colors inline-flex items-center space-x-1">
+                                <i data-lucide="edit-2" class="w-3 h-3"></i>
+                                <span>Manage</span>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            refreshLucide();
+        }
+
+        // ==========================================
+        // ADMIN MANAGE & ASSIGN MODAL
+        // ==========================================
+        async function loadStaffRoster() {
+            let staffList = [];
+            try {
+                const res = await fetch('/api/staff');
+                if (res.ok) {
+                    const result = await res.json();
+                    if (result.success) staffList = result.data;
+                }
+            } catch (e) {
+                // Backend offline
+            }
+
+            if (staffList.length === 0) {
+                staffList = DEFAULT_STAFF;
+            }
+
+            cachedStaff = staffList;
+            const select = document.getElementById('modal-staff-select');
+            select.innerHTML = '<option value="">-- No Technician Assigned --</option>' +
+                cachedStaff.map(s => `<option value="${s.id}">${s.name} (${s.department} • ${s.phone})</option>`).join('');
+        }
+
+        async function openManageModal(refId) {
+            let complaint = null;
+            try {
+                const res = await fetch(`/api/complaints/${encodeURIComponent(refId)}`);
+                if (res.ok) {
+                    const result = await res.json();
+                    if (result.success) complaint = result.data;
+                }
+            } catch (e) {
+                // Backend offline
+            }
+
+            if (!complaint) {
+                const local = getLocalComplaints();
+                complaint = local.find(c => c.reference_id === refId);
+            }
+
+            if (!complaint) return;
+
+            const c = complaint;
+            document.getElementById('modal-manage-ref-hidden').value = c.reference_id;
+            document.getElementById('modal-manage-ref').innerText = c.reference_id;
+            document.getElementById('modal-manage-title').innerText = c.title;
+            document.getElementById('modal-manage-desc').innerText = c.description;
+            document.getElementById('modal-manage-student').innerText = c.student_name;
+            document.getElementById('modal-manage-loc').innerText = `${c.block_name}, Room ${c.room_number}`;
+            document.getElementById('modal-manage-phone').innerText = c.student_phone || 'N/A';
+
+            const urgencyStyle = URGENCY_CONFIG[c.urgency] || URGENCY_CONFIG['Medium'];
+            const urgencyEl = document.getElementById('modal-manage-urgency');
+            urgencyEl.className = `px-2 py-0.5 rounded-full font-bold text-[10px] ${urgencyStyle.bg} ${urgencyStyle.text}`;
+            urgencyEl.innerText = `${c.urgency} Priority`;
+
+            setModalStatus(c.status);
+
+            document.getElementById('modal-staff-select').value = c.assigned_staff_id || '';
+            document.getElementById('modal-staff-notes').value = c.staff_notes || '';
+            document.getElementById('modal-res-notes').value = c.resolution_notes || '';
+
+            document.getElementById('manage-modal').classList.remove('hidden');
+            refreshLucide();
+        }
+
+        function setModalStatus(status) {
+            document.getElementById('modal-status-val').value = status;
+            const statuses = ['Submitted', 'Assigned', 'In Progress', 'Resolved'];
+            
+            statuses.forEach(st => {
+                const btn = document.getElementById(`m-status-${st}`);
+                if (btn) {
+                    btn.className = 'modal-status-btn py-2 text-center rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all';
+                }
+            });
+
+            const activeBtn = document.getElementById(`m-status-${status}`);
+            if (activeBtn) {
+                const cleanName = status.replace(' ', '-');
+                activeBtn.className = `modal-status-btn py-2 text-center rounded-xl border text-xs font-bold transition-all active active-${cleanName}`;
+            }
+        }
+
+        function closeManageModal() {
+            document.getElementById('manage-modal').classList.add('hidden');
+        }
+
+        async function handleManageSubmit(event) {
+            event.preventDefault();
+            const refId = document.getElementById('modal-manage-ref-hidden').value;
+            const newStatus = document.getElementById('modal-status-val').value;
+            const staffIdVal = document.getElementById('modal-staff-select').value;
+            const staffNotes = document.getElementById('modal-staff-notes').value;
+            const resNotes = document.getElementById('modal-res-notes').value;
+
+            const selectedStaff = cachedStaff.find(s => s.id == staffIdVal);
+            const staffName = selectedStaff ? selectedStaff.name : null;
+
+            const payload = {
+                status: newStatus,
+                changed_by: 'Hostel Warden Office',
+                staff_id: staffIdVal ? parseInt(staffIdVal) : null,
+                staff_notes: staffNotes,
+                resolution_notes: resNotes
+            };
+
+            let updatedOk = false;
+
+            try {
+                const res = await fetch(`/api/complaints/${encodeURIComponent(refId)}/status`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    const result = await res.json();
+                    if (result.success) updatedOk = true;
+                }
+            } catch (e) {
+                // Backend offline
+            }
+
+            if (!updatedOk) {
+                const local = getLocalComplaints();
+                const target = local.find(c => c.reference_id === refId);
+                if (target) {
+                    const oldStatus = target.status;
+                    const now = new Date().toISOString().replace('T', ' ').substring(0, 19);
+                    target.status = newStatus;
+                    target.assigned_staff_id = payload.staff_id;
+                    target.assigned_staff_name = staffName;
+                    target.staff_notes = staffNotes;
+                    target.resolution_notes = resNotes;
+                    target.updated_at = now;
+                    if (newStatus === 'Resolved') target.resolved_at = now;
+
+                    let commentText = staffNotes || resNotes || `Status updated from ${oldStatus} to ${newStatus}`;
+                    if (staffName && newStatus === 'Assigned') commentText = `Assigned to ${staffName}. ${commentText}`;
+
+                    target.history.push({
+                        old_status: oldStatus,
+                        new_status: newStatus,
+                        changed_by: 'Hostel Warden Office',
+                        comments: commentText,
+                        created_at: now
+                    });
+
+                    saveLocalComplaints(local);
+                    updatedOk = true;
+                }
+            }
+
+            if (updatedOk) {
+                closeManageModal();
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: `Ticket ${refId} updated to ${newStatus}`,
+                    showConfirmButton: false,
+                    timer: 2500
+                });
+                loadAdminDashboard();
+                if (currentTab === 'track-tab') {
+                    trackComplaint(refId);
+                }
+            } else {
+                Swal.fire({ icon: 'error', title: 'Update Failed', text: 'Unable to update complaint status.' });
+            }
+        }
+
+        // ==========================================
+        // EXPORT & SEED UTILITIES
+        // ==========================================
+        function downloadCSV() {
+            try {
+                window.location.href = '/api/export';
+            } catch (e) {
+                // Fallback CSV generator
+                const local = getLocalComplaints();
+                let csv = "Reference ID,Student Name,Phone,Room,Block,Category,Urgency,Title,Status,Assigned Tech,Notes,Created\n";
+                local.forEach(c => {
+                    csv += `"${c.reference_id}","${c.student_name}","${c.student_phone || ''}","${c.room_number}","${c.block_name}","${c.category}","${c.urgency}","${c.title}","${c.status}","${c.assigned_staff_name || ''}","${c.staff_notes || ''}","${c.created_at}"\n`;
+                });
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'hostelfix_complaints_report.csv';
+                a.click();
+            }
+        }
+
+        async function reseedDemoData() {
+            const confirm = await Swal.fire({
+                title: 'Reset to Sample Data?',
+                text: 'This will reset all complaints with fresh realistic mock tickets.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#4f46e5',
+                confirmButtonText: 'Yes, Reset Data'
+            });
+
+            if (confirm.isConfirmed) {
+                try {
+                    await fetch('/api/seed', { method: 'POST' });
+                } catch (e) {
+                    // Backend offline
+                }
+
+                localStorage.setItem('hostelfix_complaints', JSON.stringify(DEFAULT_COMPLAINTS));
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Database Reset',
+                    text: 'Demo data loaded successfully!',
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+                loadAdminDashboard();
+            }
+        }
+    </script>
+</body>
+</html>
